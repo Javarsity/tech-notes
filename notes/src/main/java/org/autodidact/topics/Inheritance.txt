@@ -1,0 +1,216 @@
+Inheritance
+
+### 1. Definition
+
+* **Inheritance** allows one class to inherit properties (**fields and methods**) from another class.
+* It represents an **IS-A relationship**.
+
+Example:
+
+```java
+class Animal {
+    void eat() {}
+}
+
+class Dog extends Animal {
+}
+```
+
+Here:
+
+```text
+Dog IS-A Animal
+```
+
+---
+
+### 2. Characteristics of Inheritance
+
+* A **derived/subclass** can extend or modify the behavior of the **base/superclass** while inheriting its attributes and methods.
+* It enables:
+
+  * **Code reusability**
+  * **Modularity**
+
+### 3. Private members
+
+* As noted in the page, **private fields and methods cannot be inherited**.
+
+### 4. Method Overriding
+
+* A derived class can modify the behavior of the base class by **overriding existing methods**.
+
+```java
+class Animal {
+
+    void sound() {
+        System.out.println("Animal sound");
+    }
+}
+
+class Dog extends Animal {
+
+    @Override
+    void sound() {
+        System.out.println("Bark");
+    }
+}
+```
+
+Here, `Dog` modifies the behavior of `Animal.sound()`.
+
+---
+
+### 5. Access from Derived Class
+
+A derived class can access:
+
+* **Public** members
+* **Protected** members
+* **Default/package-private** members when they are in the same package
+* Private members are not directly accessible
+
+---
+
+### 6. Inheritance and Polymorphism ⭐⭐⭐⭐⭐
+
+* **Inheritance facilitates polymorphism.**
+
+Example:
+
+```java
+Animal animal = new Dog();
+
+animal.sound();
+```
+
+The reference is of type `Animal`, but the overridden implementation in `Dog` can be executed.
+
+---
+
+### 7. Inheritance and Encapsulation
+
+* Inheritance supports encapsulation by providing a mechanism to **extend or modify the behavior of an existing class without modifying its source code**.
+
+---
+
+# 8. Types of Inheritance
+
+There are **five types** mentioned in your notes:
+
+### a) Single Inheritance
+
+```text
+A
+│
+↓
+B
+```
+
+One child inherits from one parent.
+
+---
+
+### b) Multilevel Inheritance
+
+```text
+A
+│
+↓
+B
+│
+↓
+C
+```
+
+A chain of inheritance.
+
+---
+
+### c) Hierarchical Inheritance
+
+```text
+        A
+       / \
+      ↓   ↓
+     B     C
+```
+
+Multiple classes inherit from the same parent.
+
+---
+
+### d) Multiple Inheritance
+
+```text
+A       B
+ \     /
+   \ /
+    C
+```
+
+One class inherits from multiple parent classes.
+
+**Java does not support multiple inheritance through classes**, but it can be achieved using **interfaces**.
+
+```java
+interface A {
+}
+
+interface B {
+}
+
+class C implements A, B {
+}
+```
+
+---
+
+### e) Hybrid Inheritance
+
+A combination of two or more types of inheritance.
+
+```text
+      A
+     / \
+    B   C
+     \ /
+      D
+```
+
+Java does not directly support hybrid inheritance through classes, but combinations can be achieved using interfaces.
+
+---
+
+# Quick Revision
+
+```text
+                    INHERITANCE
+                         │
+             ┌───────────┴───────────┐
+             ↓                       ↓
+        IS-A relationship      Code Reusability
+             │
+             ↓
+     Base Class → Derived Class
+             │
+             ↓
+      Method Overriding
+             │
+             ↓
+        Polymorphism
+```
+
+### Five types
+
+| Type             | Structure                        |
+| ---------------- | -------------------------------- |
+| **Single**       | `A → B`                          |
+| **Multilevel**   | `A → B → C`                      |
+| **Hierarchical** | `A → B`, `A → C`                 |
+| **Multiple**     | `A + B → C`                      |
+| **Hybrid**       | Combination of inheritance types |
+
+### Interview one-liner
+
+> **Inheritance is an OOP mechanism in which a derived class acquires and extends the properties and behavior of a base class, representing an IS-A relationship and enabling code reuse and polymorphism.**

@@ -1,0 +1,162 @@
+Encapsulation
+
+### 1. Definition
+
+* **Encapsulation** is used to **hide the internal state of an object from the outside world**.
+* It allows an object to **control access to its data**.
+* It ensures that data is **modified and accessed through predefined methods/functions**.
+
+### 2. Core concept
+
+* Encapsulation **bundles data and the methods that operate on that data together**.
+* Data can be:
+
+  * Attributes
+  * Variables
+* Methods can be:
+
+  * Functions
+  * Procedures
+* Together, they form a single unit called an **object**.
+
+### 3. Purpose / Benefits
+
+Encapsulation helps achieve:
+
+* **Data abstraction**
+* **Data hiding**
+* **Modularity** in software development
+* Controlled access to data
+
+### 4. Example
+
+* A **DTO (Data Transfer Object)** is an example of encapsulation.
+* More generally, an **object** encapsulates its data and behavior.
+
+---
+
+## 5. How to achieve encapsulation in Java
+
+### a) Declare instance variables as `private`
+
+```java
+private String name;
+private int age;
+```
+
+This prevents direct access from outside the class.
+
+### b) Provide public getter and setter methods
+
+```java
+public String getName() {
+    return name;
+}
+
+public void setName(String name) {
+    this.name = name;
+}
+```
+
+This provides controlled access to the data.
+
+### c) Enforce validation/constraints
+
+Validation can be performed while **accessing or modifying the data**.
+
+```java
+public void setAge(int age) {
+
+    if (age < 0) {
+        throw new IllegalArgumentException(
+            "Age cannot be negative"
+        );
+    }
+
+    this.age = age;
+}
+```
+
+Therefore, the class controls how its internal data can be changed.
+
+---
+
+## 6. Data Hiding
+
+A key point from your notes:
+
+> **Encapsulation helps in data hiding.**
+
+For example:
+
+```java
+public class Employee {
+
+    private double salary;
+
+    public double getSalary() {
+        return salary;
+    }
+
+    public void setSalary(double salary) {
+
+        if (salary >= 0) {
+            this.salary = salary;
+        }
+    }
+}
+```
+
+The outside world cannot directly do:
+
+```java
+employee.salary = -5000; // ❌
+```
+
+Instead, access goes through the defined methods:
+
+```java
+employee.setSalary(50000); // ✅
+```
+
+---
+
+# Quick Revision
+
+```text
+                 ENCAPSULATION
+                       │
+        ┌──────────────┴──────────────┐
+        ↓                             ↓
+   Hide internal                Control access
+      state                         to data
+        │                             │
+        └──────────────┬──────────────┘
+                       ↓
+          Data + Methods together
+                       ↓
+                    Object
+```
+
+### Java approach
+
+```text
+private data
+     ↓
+public getters/setters
+     ↓
+controlled access
+     ↓
+validation / constraints
+     ↓
+data hiding + modularity
+```
+
+### Interview one-liner
+
+> **Encapsulation is the mechanism of bundling data and the methods that operate on that data into a single unit while restricting direct access to the internal state and providing controlled access through defined methods.**
+
+**Important distinction for your notes:**
+
+* **Abstraction** → focuses on **what to expose and what implementation details to hide**.
+* **Encapsulation** → focuses on **bundling data/behavior and controlling access to the object's internal state**.

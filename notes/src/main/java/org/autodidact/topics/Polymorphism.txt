@@ -1,0 +1,167 @@
+Polymorphism
+
+### 1. Definition
+
+* **Polymorphism** enables objects of different classes to be treated as objects of a **common superclass or interface**.
+* It allows different classes to provide their **own implementations of methods with the same name**.
+* This allows the actual behavior to be determined at **runtime** in the case of runtime polymorphism.
+
+---
+
+## 2. Types of Polymorphism
+
+There are two main types:
+
+### a) Compile-Time Polymorphism
+
+* Also called **static polymorphism**.
+* Achieved through **method overloading**.
+* The method to be invoked is determined at **compile time**.
+
+Example:
+
+```java
+class Calculator {
+
+    int add(int a, int b) {
+        return a + b;
+    }
+
+    int add(int a, int b, int c) {
+        return a + b + c;
+    }
+}
+```
+
+Here, both methods have the same name but different parameter lists.
+
+```text
+add(int, int)
+add(int, int, int)
+```
+
+---
+
+### b) Runtime Polymorphism
+
+* Also called **dynamic binding** / **dynamic polymorphism**.
+* Achieved through **method overriding**.
+* The actual method implementation is determined at **runtime**.
+
+Example:
+
+```java
+class Animal {
+
+    void sound() {
+        System.out.println("Animal sound");
+    }
+}
+
+class Dog extends Animal {
+
+    @Override
+    void sound() {
+        System.out.println("Bark");
+    }
+}
+```
+
+```java
+Animal animal = new Dog();
+
+animal.sound();
+```
+
+Output:
+
+```text
+Bark
+```
+
+The reference is:
+
+```java
+Animal animal
+```
+
+but the actual object is:
+
+```java
+new Dog()
+```
+
+Therefore, the overridden `Dog.sound()` is executed.
+
+---
+
+# 3. Polymorphism through Inheritance and Interfaces
+
+Polymorphism can be achieved using:
+
+* **Inheritance**
+* **Interfaces**
+
+### Through inheritance
+
+```java
+Animal animal = new Dog();
+```
+
+### Through interface
+
+```java
+Animal animal = new Dog();
+```
+
+where `Animal` could also be an interface:
+
+```java
+interface Animal {
+    void sound();
+}
+```
+
+and:
+
+```java
+class Dog implements Animal {
+
+    @Override
+    public void sound() {
+        System.out.println("Bark");
+    }
+}
+```
+
+---
+
+# Quick Revision
+
+```text
+                    POLYMORPHISM
+                         │
+              ┌──────────┴──────────┐
+              ↓                     ↓
+       Compile-Time            Runtime
+       Polymorphism            Polymorphism
+              │                     │
+              ↓                     ↓
+         Overloading             Overriding
+              │                     │
+              ↓                     ↓
+        Compile time             Runtime
+```
+
+### Key distinction
+
+| Type                          | Mechanism              | Binding                   |
+| ----------------------------- | ---------------------- | ------------------------- |
+| **Compile-time polymorphism** | Method **overloading** | Compile time              |
+| **Runtime polymorphism**      | Method **overriding**  | Runtime / dynamic binding |
+
+### Interview one-liner
+
+> **Polymorphism allows objects of different classes to be treated through a common superclass or interface, while enabling different implementations of the same operation.**
+
+**Page 4 captured point:** Your notes specifically emphasize **method overloading → compile-time polymorphism** and **method overriding → runtime polymorphism**.

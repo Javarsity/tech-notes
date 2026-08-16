@@ -1,0 +1,60 @@
+Abstraction
+
+### 1. Definition
+
+* **Abstraction** shows only the **essential details/functionality** to the user.
+* The **non-essential implementation details are hidden** from the user.
+* It is also called **simplification**.
+
+### 2. How abstraction is achieved in Java
+
+* **100% abstraction** can be achieved using an **interface**.
+* An **abstract class** is also used to achieve abstraction.
+
+### 3. Purpose of abstraction
+
+* An abstraction defines a set of **methods/properties** that must be implemented by derived/concrete classes.
+* The **concrete implementation** provides the specific details and functionality required to represent individual objects.
+* It can define common **qualities and behavior** that can be shared by multiple objects/classes.
+
+### 4. Two main features of abstraction
+
+1. **Simplification**
+
+   * Hide unnecessary implementation details.
+   * Expose only what is required to the user.
+
+2. **Generalization**
+
+   * Define common characteristics and behavior at a higher level.
+   * Allow multiple concrete classes to provide their specific implementations.
+
+### 5. Benefits of abstraction
+
+* **Modular & organized code**
+* **Code reusability**
+* **Loose coupling**
+* **High-level perspective**
+
+---
+
+## Quick Revision
+
+```text
+                    ABSTRACTION
+                         │
+          ┌──────────────┴──────────────┐
+          │                             │
+   Hide implementation            Expose essentials
+          │                             │
+          └──────────────┬──────────────┘
+                         │
+             Two main features
+                    ┌────┴────┐
+                    ↓         ↓
+            Simplification  Generalization
+```
+
+### Interview one-liner
+
+> **Abstraction is the process of hiding non-essential implementation details and exposing only the essential functionality to the user.**
