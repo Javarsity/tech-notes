@@ -1,0 +1,100 @@
+# Page 6 — Aggregation
+
+### 1. Definition
+
+* **Aggregation** is a type of **association**.
+* It represents a **"has-a"** or **"part-of"** relationship between two classes.
+
+### 2. Purpose
+
+* It indicates that **one class contains or owns an instance of another class as part of its structure**.
+
+### 3. Independent Existence
+
+A key characteristic of aggregation:
+
+* The associated classes have an **independent existence**.
+* The object of the **aggregated/contained class can exist independently** of the containing class.
+
+Therefore:
+
+> **The lifecycle of the contained object is independent of the container.**
+
+### 4. Weak Association
+
+* Aggregation represents a **weak association** between the classes.
+* Since the objects can exist independently, destroying the containing object does **not necessarily destroy** the contained object.
+
+### 5. Independent Life Cycle
+
+* The objects have an **independent life cycle** because they can exist independently.
+
+---
+
+## 6. Real-World Examples
+
+Your notes give two examples:
+
+### Bank & Customer
+
+```text
+Bank
+ │
+ ├── Customer
+ ├── Customer
+ └── Customer
+```
+
+A customer can exist independently of a particular bank.
+
+### Library & Book
+
+```text
+Library
+ │
+ ├── Book
+ ├── Book
+ └── Book
+```
+
+A book can exist independently of the library.
+
+---
+
+# Quick Revision
+
+```text
+                    AGGREGATION
+                         │
+                 Type of Association
+                         │
+                         ↓
+                  "HAS-A" / "PART-OF"
+                         │
+                         ↓
+              ┌─────────────────────┐
+              │  Weak Association   │
+              └─────────────────────┘
+                         │
+                         ↓
+             Independent existence
+                         │
+                         ↓
+               Independent lifecycle
+```
+
+### Key characteristics
+
+| Characteristic   | Aggregation         |
+| ---------------- | ------------------- |
+| Relationship     | **HAS-A / PART-OF** |
+| Type             | Association         |
+| Strength         | **Weak**            |
+| Object existence | Independent         |
+| Lifecycle        | Independent         |
+| Example          | Bank → Customer     |
+| Example          | Library → Book      |
+
+### Interview one-liner
+
+> **Aggregation is a weak HAS-A relationship in which one class contains or uses objects of another class, but the contained objects can exist independently of the containing object.**

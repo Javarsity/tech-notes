@@ -1,0 +1,184 @@
+# Page 8 — Cloning
+
+### 1. Definition
+
+* **Cloning** is the process of creating a **duplicate/copy of an existing object**.
+* In Java, cloning is associated with the `Cloneable` interface and the `clone()` method.
+
+---
+
+## 2. How to achieve cloning in Java
+
+To achieve cloning:
+
+1. The class should implement the **`Cloneable` interface**.
+2. The `clone()` method should be used.
+
+Example:
+
+```java
+class Employee implements Cloneable {
+
+    private String name;
+
+    @Override
+    public Employee clone() throws CloneNotSupportedException {
+        return (Employee) super.clone();
+    }
+}
+```
+
+### `Cloneable`
+
+* `Cloneable` is a **marker interface**.
+* It indicates to the JVM that the object is intended to support cloning.
+
+---
+
+# 3. Shallow Copy
+
+The default behavior of `Object.clone()` is to create a **shallow copy**.
+
+In a shallow copy:
+
+* The object itself is copied.
+* For **reference-type fields**, the references are copied.
+* The referenced objects themselves are **not duplicated**.
+
+### Example
+
+```java
+class Address {
+    String city;
+}
+
+class Employee implements Cloneable {
+
+    String name;
+    Address address;
+
+    @Override
+    public Employee clone()
+            throws CloneNotSupportedException {
+        return (Employee) super.clone();
+    }
+}
+```
+
+Suppose:
+
+```text
+Original Employee
+       │
+       ├── name
+       │
+       └── address ───────→ Address Object
+                              ↑
+                              │
+Cloned Employee               │
+       │                      │
+       ├── name                │
+       │                      │
+       └── address ────────────┘
+```
+
+Both objects have their **own Employee object**, but both refer to the **same Address object**.
+
+Therefore, if the shared mutable `Address` object is modified, the change can be visible through both Employee objects.
+
+---
+
+# 4. Deep Copy
+
+A **deep copy** creates an independent copy of the referenced mutable objects as well.
+
+```text
+Original Employee
+       │
+       └── address ──→ Address Object A
+
+
+Cloned Employee
+       │
+       └── address ──→ Address Object B
+```
+
+Now:
+
+```text
+Address A ≠ Address B
+```
+
+Changes made to the cloned object's mutable referenced objects don't affect the original object's corresponding objects.
+
+### Example
+
+```java
+@Override
+public Employee clone()
+        throws CloneNotSupportedException {
+
+    Employee cloned =
+            (Employee) super.clone();
+
+    cloned.address =
+            new Address(this.address.city);
+
+    return cloned;
+}
+```
+
+Here, additional cloning/copying logic is added for the mutable referenced field.
+
+---
+
+# 5. Shallow Copy vs Deep Copy
+
+| Feature                      | Shallow Copy         | Deep Copy                         |
+| ---------------------------- | -------------------- | --------------------------------- |
+| Main object                  | Copied               | Copied                            |
+| Primitive fields             | Copied               | Copied                            |
+| Reference fields             | Reference copied     | Referenced object copied          |
+| Referenced mutable objects   | Shared               | Independent                       |
+| Additional cloning logic     | Usually not required | Usually required                  |
+| Risk of shared mutable state | **Yes**              | **No**, if completely deep-copied |
+
+---
+
+# 6. Key Concept
+
+The most important thing to remember:
+
+> **Shallow copy copies the object structure but shares referenced objects. Deep copy creates independent copies of the referenced mutable objects.**
+
+---
+
+## Quick Revision
+
+```text
+                         CLONING
+                            │
+                Create duplicate object
+                            │
+                    Cloneable + clone()
+                            │
+                 ┌──────────┴──────────┐
+                 ↓                     ↓
+           Shallow Copy            Deep Copy
+                 │                     │
+          References shared      References copied
+                 │                     │
+          Shared mutable state   Independent state
+```
+
+### Interview one-liner
+
+> **Cloning is the process of creating a copy of an existing object. Java's default `Object.clone()` performs a shallow copy, while deep copying requires additional logic to independently copy mutable referenced objects.**
+
+### Important Java interview point
+
+One nuance worth remembering beyond the handwritten page:
+
+**`Cloneable` itself does not define a `clone()` method.** It is a marker interface. The cloning behavior comes from `Object.clone()`, which is `protected`; classes typically override it to expose cloning appropriately.
+
+This page is also directly related to the **Prototype Design Pattern**, because Prototype uses an existing object as a template for creating new objects.

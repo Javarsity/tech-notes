@@ -1,0 +1,587 @@
+# JVM Architecture
+
+## 1. Bytecode and Platform Independence
+
+* **Java bytecode** acts as a **platform-independent intermediate representation**.
+* It is portable across different JVM implementations, regardless of the underlying:
+
+  * Operating System
+  * Hardware architecture
+* Therefore, the same `.class` file can be executed on different platforms when a compatible JVM is available.
+
+```text
+Java Source Code
+       ↓
+    javac
+       ↓
+Java Bytecode (.class)
+       ↓
+ ┌─────┼─────┐
+ ↓     ↓     ↓
+JVM   JVM   JVM
+Win   Linux Mac
+```
+
+### Important distinction ⭐
+
+* **Bytecode → Platform Independent**
+* **JVM → Platform Dependent**
+
+A JVM implementation is built to communicate with a particular OS and hardware architecture.
+
+Examples:
+
+```text
+Windows + x86/x64 → Windows JVM
+Linux + x86/x64   → Linux JVM
+macOS + ARM/x64   → macOS JVM
+```
+
+---
+
+# 2. JVM Architecture
+
+JVM is a **specification**, and different vendors can provide different implementations of that specification.
+
+Examples of JVM implementations include different vendor/runtime implementations such as HotSpot and OpenJ9.
+
+The major components shown in your notes are:
+
+```text
+                 JVM
+                  │
+ ┌─────────────────────────────────────┐
+ │          Class Loader Subsystem     │
+ │                                     │
+ │ Loading → Linking → Initialization  │
+ ├─────────────────────────────────────┤
+ │          Runtime Data Areas         │
+ │                                     │
+ │ Method Area                         │
+ │ Heap                                │
+ │ Stack                               │
+ │ PC Register                         │
+ │ Native Method Stack                 │
+ ├─────────────────────────────────────┤
+ │          Execution Engine           │
+ │                                     │
+ │ Interpreter                         │
+ │ JIT Compiler                        │
+ │ Garbage Collector                   │
+ ├─────────────────────────────────────┤
+ │ Native Method Interface             │
+ │ Native Method Libraries             │
+ └─────────────────────────────────────┘
+                  │
+                  ↓
+             Operating System
+                  │
+                  ↓
+               Hardware
+```
+
+---
+
+# 3. Complete Java Execution Flow ⭐⭐⭐
+
+```text
+Java Source File
+    (.java)
+       │
+       │ javac
+       ↓
+Java Bytecode
+    (.class)
+       │
+       ↓
+Class Loader
+       │
+       ↓
+Linking
+       │
+       ↓
+Initialization
+       │
+       ↓
+Runtime Data Areas
+       │
+       ↓
+Execution Engine
+   ┌───┼───────────┐
+   ↓   ↓           ↓
+Interpreter  JIT   GC
+   │       Compiler
+   └───┬─────┘
+       ↓
+Native Machine Instructions
+       ↓
+Operating System
+       ↓
+Hardware / CPU
+```
+
+---
+
+# 4. Class Loader Subsystem
+
+The **Class Loader Subsystem** loads Java `.class` files into the JVM.
+
+It has three major stages:
+
+### A. Loading
+
+The JVM loads the required class bytecode.
+
+Class loaders include:
+
+* **Bootstrap Class Loader**
+* **Platform Class Loader**
+* **Application/System Class Loader**
+
+The class loader is responsible for finding and loading the required classes.
+
+---
+
+### B. Linking
+
+Linking consists of:
+
+```text
+Linking
+ ├── Verification
+ ├── Preparation
+ └── Resolution
+```
+
+#### Verification
+
+* Verifies that the loaded bytecode is structurally and semantically valid.
+* Helps ensure that invalid or malformed bytecode does not compromise JVM execution.
+
+#### Preparation
+
+* Allocates memory for class-level/static data.
+* Initializes such data to default values.
+
+#### Resolution
+
+* Resolves symbolic references in the class to actual runtime references.
+
+---
+
+### C. Initialization
+
+* The class is initialized.
+* Static initialization is performed.
+* Static fields receive their explicitly assigned values.
+* Static initialization blocks are executed.
+
+Example:
+
+```java
+class Employee {
+
+    static int count = 10;
+
+    static {
+        System.out.println("Initialized");
+    }
+}
+```
+
+Initialization occurs when the JVM initializes the class.
+
+---
+
+# 5. Java API Classes
+
+Your diagram also shows **Java API Classes** alongside the JVM.
+
+These are the standard libraries/classes provided by the Java platform, for example:
+
+```text
+java.lang
+java.util
+java.io
+java.time
+java.net
+java.sql
+...
+```
+
+Applications use these APIs rather than implementing everything from scratch.
+
+---
+
+# 6. Runtime Data Areas
+
+Once classes are loaded, JVM manages several **runtime data areas**.
+
+Your notes identify:
+
+1. Method Area
+2. Heap
+3. Java Stack
+4. PC Register
+5. Native Method Stack
+
+---
+
+## 6.1 Method Area
+
+* Stores class-level information.
+* Conceptually contains information associated with loaded classes.
+* Examples include:
+
+  * Class metadata
+  * Method information
+  * Runtime constant pool
+  * Static/class-level information
+
+### Modern JVM note
+
+In HotSpot, the **Metaspace** is used for class metadata and is allocated from native memory rather than the Java heap.
+
+---
+
+# 7. Heap
+
+The **Heap** is the JVM memory area where objects are generally allocated.
+
+Example:
+
+```java
+Employee employee = new Employee();
+```
+
+The `Employee` object is allocated on the heap.
+
+The heap is also the primary memory area managed by the **Garbage Collector**.
+
+```text
+Heap
+ ├── Objects
+ ├── Arrays
+ └── Other dynamically allocated data
+```
+
+### Important interview point ⭐
+
+> **Heap → Objects**
+
+This is one of the most important JVM memory concepts for interviews.
+
+---
+
+# 8. Java Stack
+
+Each thread has its own **Java Stack**.
+
+For example:
+
+```text
+Thread-1 → Stack
+Thread-2 → Stack
+Thread-3 → Stack
+```
+
+The stack contains **stack frames** associated with method invocations.
+
+Example:
+
+```java
+public void calculate() {
+    int amount = 100;
+    process(amount);
+}
+```
+
+Conceptually:
+
+```text
+Thread Stack
+     │
+     ├── calculate() frame
+     │      ├── local variables
+     │      ├── operand stack
+     │      └── references
+     │
+     └── process() frame
+```
+
+### Important distinction ⭐
+
+```text
+Heap  → shared between threads
+Stack → separate for each thread
+```
+
+---
+
+# 9. PC Register
+
+PC stands for **Program Counter**.
+
+* Each JVM thread has its own PC register.
+* It keeps track of the current/next bytecode instruction being executed by that thread.
+
+```text
+Thread-1 → PC Register
+Thread-2 → PC Register
+Thread-3 → PC Register
+```
+
+This allows each thread to maintain its own execution position.
+
+---
+
+# 10. Native Method Stack
+
+* Used when Java code interacts with **native methods**.
+* Native methods are methods implemented outside Java, typically using native languages such as C/C++ through mechanisms such as JNI.
+
+Conceptually:
+
+```text
+Java Code
+    ↓
+Native Method
+    ↓
+Native Method Stack
+    ↓
+Native Library
+```
+
+---
+
+# 11. Execution Engine
+
+The **Execution Engine** executes the bytecode loaded into the JVM.
+
+Your notes identify three important components:
+
+```text
+Execution Engine
+ ├── Interpreter
+ ├── JIT Compiler
+ └── Garbage Collector
+```
+
+---
+
+## 11.1 Interpreter
+
+* Reads and executes bytecode instructions.
+* It can begin executing code without waiting for the entire application to be compiled into native code.
+
+Conceptually:
+
+```text
+Bytecode
+   ↓
+Interpreter
+   ↓
+Execute instructions
+```
+
+---
+
+# 12. JIT Compiler ⭐⭐⭐
+
+JIT stands for **Just-In-Time Compiler**.
+
+* It compiles frequently executed bytecode into **native machine code at runtime**.
+* Frequently executed code is often called **hot code**.
+* The resulting native code can be optimized for the current runtime environment.
+
+```text
+Bytecode
+   ↓
+JIT Compiler
+   ↓
+Optimized Native Code
+   ↓
+CPU
+```
+
+This is one of the major reasons modern JVMs can achieve high performance.
+
+---
+
+# 13. Garbage Collector
+
+The **Garbage Collector (GC)** automatically manages memory occupied by objects that are no longer reachable.
+
+Conceptually:
+
+```text
+Heap
+ ├── Live Objects
+ ├── Live Objects
+ ├── Unreachable Object ← GC
+ ├── Live Objects
+ └── Unreachable Object ← GC
+```
+
+GC helps reclaim memory without requiring developers to explicitly free Java objects.
+
+For Architect-level interviews, you should later study:
+
+* Young Generation
+* Old Generation
+* Minor GC
+* Major/Full GC
+* Stop-the-world pauses
+* G1 GC
+* ZGC
+* Shenandoah
+* GC logs
+* Heap sizing
+* GC tuning
+
+---
+
+# 14. Native Method Interface
+
+The diagram shows **Native Method Interface**.
+
+It provides a mechanism for Java code to interact with native code.
+
+The best-known mechanism is:
+
+> **JNI — Java Native Interface**
+
+Conceptually:
+
+```text
+Java Application
+       ↓
+      JVM
+       ↓
+      JNI
+       ↓
+Native Code
+       ↓
+Operating System
+```
+
+---
+
+# 15. Native Method Libraries
+
+These are native libraries used when Java needs to interact with native functionality.
+
+They work together with the native method interface.
+
+```text
+Java
+ ↓
+JVM
+ ↓
+JNI / Native Interface
+ ↓
+Native Libraries
+ ↓
+OS / Hardware
+```
+
+---
+
+# 16. JVM → OS → Hardware
+
+The JVM ultimately interacts with the underlying:
+
+### Operating System
+
+Examples:
+
+* Windows
+* Linux
+* macOS
+* Unix-based systems
+
+### Hardware
+
+Examples:
+
+* Intel CPU
+* AMD CPU
+* ARM CPU
+
+Therefore:
+
+```text
+                Java Bytecode
+                     │
+             Platform Independent
+                     │
+                     ↓
+                    JVM
+             Platform Dependent
+                     │
+                     ↓
+              Operating System
+                     │
+                     ↓
+                  Hardware
+```
+
+---
+
+# ⭐ Most Important Architect Interview Summary
+
+Memorize this architecture:
+
+```text
+                 .java
+                   │
+                  javac
+                   ↓
+                 .class
+              Java Bytecode
+                   │
+                   ↓
+        ┌──────────────────────┐
+        │ Class Loader          │
+        │                      │
+        │ Loading              │
+        │ Linking              │
+        │ Initialization       │
+        └──────────┬───────────┘
+                   ↓
+        ┌──────────────────────┐
+        │ Runtime Data Areas    │
+        │                      │
+        │ Method Area          │
+        │ Heap                 │
+        │ Java Stack           │
+        │ PC Register          │
+        │ Native Method Stack  │
+        └──────────┬───────────┘
+                   ↓
+        ┌──────────────────────┐
+        │ Execution Engine     │
+        │                      │
+        │ Interpreter          │
+        │ JIT Compiler         │
+        │ Garbage Collector    │
+        └──────────┬───────────┘
+                   ↓
+        Native Machine Code
+                   ↓
+              Operating System
+                   ↓
+                Hardware
+```
+
+### 🔥 Five things to remember
+
+| Concept                | Remember                                |
+| ---------------------- | --------------------------------------- |
+| **Bytecode**           | Platform independent                    |
+| **JVM**                | Platform dependent                      |
+| **Class Loader**       | Loads and prepares classes              |
+| **Runtime Data Areas** | JVM memory/execution state              |
+| **Execution Engine**   | Executes bytecode using interpreter/JIT |
+
+This page is particularly important for your **Tech Lead → Architect preparation**, because JVM architecture connects directly to the next topics you should study: **JVM memory model → Heap/Stack → Garbage Collection → JIT → JVM tuning → profiling → Java performance optimization**.

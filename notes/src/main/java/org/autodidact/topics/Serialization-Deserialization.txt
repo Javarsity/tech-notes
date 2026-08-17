@@ -1,0 +1,103 @@
+## Serialization / Deserialization
+
+### 1. Serialization
+
+* **Serialization** is the process of converting an object into a **byte stream**.
+* The byte stream can be:
+
+  * Stored in a **file**
+  * Stored in a **database**
+  * Transmitted over a **network**
+* Object data — **fields and their corresponding values** — is converted into a sequence of bytes.
+* The serialized byte stream is **platform-independent**, so an object serialized on one platform can be deserialized on another platform.
+
+### 2. `Serializable` Interface
+
+* Only objects whose classes implement the **`Serializable` marker interface** can participate in Java's default serialization/deserialization mechanism.
+* `Serializable` is a **marker interface**, meaning it does not contain methods that need to be implemented.
+
+```java
+class Employee implements Serializable {
+    private String name;
+    private int age;
+}
+```
+
+### 3. Inheritance and Serialization
+
+* If a **parent class implements `Serializable`**, its child classes are automatically serializable.
+* The reverse is **not true**:
+
+  * If only the child implements `Serializable`, the parent does not automatically become serializable.
+
+### 4. `static` and `transient` Fields
+
+* **Static fields** are not considered during serialization because they belong to the **class**, not to an individual object.
+* **Transient fields** are also not serialized.
+
+```java
+class Employee implements Serializable {
+    private String name;
+    private transient String password;
+    private static String company;
+}
+```
+
+Here:
+
+* `name` → serialized
+* `password` → **not serialized**
+* `company` → **not serialized**
+
+### 5. Constructor During Deserialization
+
+* During normal deserialization, the **constructor of the serialized class is not called** to recreate the object.
+* The object is reconstructed from the serialized byte stream.
+
+### 6. `serialVersionUID`
+
+* `serialVersionUID` is used to verify **compatibility between the serialized object and the class being used for deserialization**.
+* It helps determine whether the sender and receiver are using compatible versions of the class.
+
+```java
+private static final long serialVersionUID = 1L;
+```
+
+* If the `serialVersionUID` values are incompatible, deserialization can result in an **`InvalidClassException`**.
+
+---
+
+## 7. Deserialization
+
+* **Deserialization** is the reverse process of serialization.
+* It converts the **byte stream back into a Java object**.
+* The resulting object is recreated in memory from the serialized data.
+
+### Simple Flow
+
+```text
+Java Object
+     ↓
+Serialization
+     ↓
+Byte Stream
+     ↓
+Storage / Network
+     ↓
+Deserialization
+     ↓
+Java Object
+```
+
+### Interview Points ⭐
+
+Remember these particularly:
+
+1. `Serializable` is a **marker interface**.
+2. `static` fields are **not serialized**.
+3. `transient` fields are **not serialized**.
+4. The constructor is **not called during normal deserialization**.
+5. If the parent implements `Serializable`, the child is automatically serializable.
+6. Serialization converts **object → byte stream**.
+7. Deserialization converts **byte stream → object**.
+8. `serialVersionUID` is used for **serialization compatibility/version checking**.

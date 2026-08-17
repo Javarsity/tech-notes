@@ -1,0 +1,81 @@
+# Page 7 — Composition
+
+### 1. Definition
+
+* **Composition** represents a **whole–part relationship** between two classes.
+* It indicates that one class is composed of or owns an instance of another class as an **integral part of its structure**.
+
+### 2. Strong Relationship
+
+* The associated classes have a **strong relationship**.
+* The lifetime of the **part object is tightly tied to the lifetime of the whole object**.
+
+### 3. Dependent Lifecycle
+
+* The **part cannot exist independently** of the whole.
+* If the whole object is destroyed, its associated part objects are also considered to be destroyed.
+
+### 4. Strong Association
+
+* Composition represents a **strong association**.
+
+---
+
+## 5. Examples from your notes
+
+### Human & Heart
+
+```text
+Human
+  │
+  └── Heart
+```
+
+The heart is treated as an integral part of the human in this example.
+
+### Car & Engine
+
+```text
+Car
+  │
+  └── Engine
+```
+
+The engine is treated as an integral part of the car.
+
+---
+
+# Aggregation vs Composition
+
+This is an important comparison for your OOP/Architect interview:
+
+| Feature                       | Aggregation     | Composition        |
+| ----------------------------- | --------------- | ------------------ |
+| Relationship                  | HAS-A / PART-OF | Whole-PART         |
+| Association                   | **Weak**        | **Strong**         |
+| Part can exist independently? | **Yes**         | **No**             |
+| Lifecycle                     | Independent     | Dependent on whole |
+| Ownership                     | Weak            | Strong             |
+| Example                       | Bank → Customer | Car → Engine       |
+
+### Easy way to remember
+
+```text
+AGGREGATION
+    Whole
+      │
+      ├── Part A ── can live independently
+      └── Part B ── can live independently
+
+COMPOSITION
+    Whole
+      │
+      ├── Part A ── lifecycle tied to Whole
+      └── Part B ── lifecycle tied to Whole
+```
+
+### Interview one-liner
+
+> **Composition is a strong whole–part relationship in which the part is an integral component of the whole and its lifecycle is tightly coupled to the lifecycle of the whole.**
+
+**Page 7 key point:** The central distinction in your notes is **lifecycle dependency** — aggregation allows independent existence, whereas composition does not.

@@ -1,0 +1,76 @@
+# Page 5 — Association
+
+### 1. Definition
+
+* **Association** is a relationship between **two or more classes in OOP**.
+* It represents a **structural connection or dependency between objects**.
+
+### 2. Relationship between Objects
+
+* Objects of one class are connected to objects of another class through a:
+
+  * **Link**
+  * **Reference**
+
+### 3. Association Relationship
+
+* In an association relationship, an object of one class has **knowledge of or dependency on an object of another class**.
+
+Example:
+
+```java
+class Teacher {
+    private Student student;
+}
+```
+
+Here, `Teacher` has a reference to `Student`, representing an association.
+
+---
+
+## 4. Types of Relationships
+
+Association can represent specific types of relationships, including:
+
+### Aggregation
+
+* Represents a **whole-part relationship** where the contained object can exist independently of the container.
+
+### Composition
+
+* Represents a stronger **whole-part relationship** where the contained object's lifecycle is tied to the container.
+
+```text
+Association
+    │
+    ├── Aggregation
+    │
+    └── Composition
+```
+
+---
+
+# Quick Revision
+
+```text
+                    ASSOCIATION
+                         │
+              ┌──────────┴──────────┐
+              ↓                     ↓
+       Class-to-class          Object-to-object
+          relationship            connection
+              │                     │
+              └──────────┬──────────┘
+                         ↓
+                 Link / Reference
+                         │
+              ┌──────────┴──────────┐
+              ↓                     ↓
+         Aggregation            Composition
+```
+
+### Interview one-liner
+
+> **Association is a structural relationship between two or more classes where their objects are connected through a link or reference, representing knowledge or dependency between the objects.**
+
+**Page 5 key point:** Your notes introduce **Association** as the broader relationship and specifically mention **Aggregation** and **Composition** as types of relationships it can represent.
