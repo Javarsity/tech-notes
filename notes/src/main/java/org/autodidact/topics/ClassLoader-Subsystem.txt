@@ -1,0 +1,124 @@
+## Class Loader Subsystem — Clean Notes
+
+* The **Class Loader Subsystem** loads `.class` files into memory during program execution.
+* This process is also called **dynamic class loading**.
+* It performs three major activities:
+
+  1. **Loading**
+  2. **Linking**
+  3. **Initialization**
+
+### 1. Loading
+
+* Loading means loading the compiled `.class` file into memory.
+* The JVM generally loads a class when it is required at runtime.
+* Classes may be loaded:
+
+  * When the running class references another class.
+  * When a new object of the class is created.
+* The main class is generally loaded first, followed by other required classes.
+
+### 2. Class Loader Namespace
+
+* Each Class Loader maintains its own **namespace** containing the classes it has loaded.
+* When a Class Loader loads a class, it checks its namespace using the class's **FQCN (Fully Qualified Class Name)**.
+* The same FQCN loaded by **different Class Loaders** can represent different runtime classes.
+
+### Key Interview Point ⭐
+
+```text
+Class identity = Fully Qualified Class Name + Defining Class Loader
+```
+
+So:
+
+```text
+ClassLoader A → com.example.Employee
+ClassLoader B → com.example.Employee
+```
+
+These can be treated as **different classes by the JVM**, despite having the same FQCN.
+
+### Class Loader Hierarchy
+
+Your notes mention **three types of Class Loaders**:
+
+```text
+Bootstrap Class Loader
+        ↓
+Platform Class Loader
+        ↓
+Application/System Class Loader
+```--
+## Class Loader Subsystem — Clean Notes
+
+### 1. Class Loader Subsystem
+
+* The **Class Loader Subsystem** loads `.class` files into **RAM** during program execution.
+* This process is called **dynamic class loading**.
+* It performs three major activities:
+
+  1. **Loading**
+  2. **Linking**
+  3. **Initialization**
+
+### 2. Loading
+
+* Loading means bringing the compiled `.class` file into memory.
+* It usually starts with loading the **main class**.
+* Other classes are loaded as required by the running application.
+* A class may be loaded when:
+
+  * The running class makes a **static reference** to another class.
+  * A **new object** of the class is created.
+
+### 3. Class Loader Namespace
+
+* Each Class Loader has its own **namespace** containing the classes it has loaded.
+* When a Class Loader loads a class, it uses the **FQCN (Fully Qualified Class Name)** to check whether the class is already loaded in its namespace.
+* The **same FQCN loaded by different Class Loaders represents different classes**, because they belong to different namespaces.
+* A different namespace generally means the class was loaded by a different Class Loader.
+
+### 4. Types of Class Loaders
+
+There are **three major types of Class Loaders**:
+
+* **Bootstrap Class Loader**
+* **Extension/Platform Class Loader**
+* **Application/System Class Loader**
+
+### 5. Four Class Loader Principles
+
+#### Visibility Principle
+
+* A child Class Loader can see classes loaded by its parent Class Loader.
+* A parent Class Loader **cannot see classes loaded by its child**.
+
+#### Uniqueness Principle
+
+* A class loaded by a parent Class Loader should not be loaded again by its child Class Loader.
+* This prevents duplicate loading of the same class.
+
+#### Delegation Hierarchy Principle
+
+* Class loading follows a **hierarchical delegation mechanism**.
+* The request starts from the **Application Class Loader**.
+* It delegates to the **Platform/Extension Class Loader**.
+* That delegates to the **Bootstrap Class Loader**.
+* If the Bootstrap Class Loader cannot find the class, the request moves back down the hierarchy.
+* Eventually, the Application Class Loader may search the application's classpath.
+* If no Class Loader can find the class, a **`ClassNotFoundException`** occurs.
+
+#### No Unloading Principle
+
+* A Class Loader can load a class, but it cannot directly unload an individual loaded class.
+* To unload classes, the **Class Loader itself must become eligible for garbage collection**.
+
+### ⭐ Interview Memory Trick
+
+**V → U → D → N**
+
+> **Visibility → Uniqueness → Delegation → No Unloading**
+
+These four principles are especially important for a **Java Tech Lead/Architect interview**.
+

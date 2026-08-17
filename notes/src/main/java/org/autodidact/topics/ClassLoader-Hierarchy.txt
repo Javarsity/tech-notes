@@ -1,0 +1,123 @@
+Class Loader Hierarchy — Clean Notes
+
+### 1. Bootstrap Class Loader
+
+* Loads **standard JDK classes** from the Java runtime, such as core Java API classes.
+* Examples: `java.lang.*`, `java.util.*`
+* It is the **parent/root** of the other class loaders.
+
+### 2. Extension / Platform Class Loader
+
+* Delegates the class-loading request to its parent — the **Bootstrap Class Loader**.
+* If the parent cannot find the class, it searches the platform/JDK extension-related locations.
+* In older Java versions, this was called the **Extension Class Loader**.
+
+### 3. Application / System Class Loader
+
+* Loads **application-specific classes** from the application classpath.
+* The classpath can be specified using:
+
+  * `-cp` / `--class-path`
+  * `CLASSPATH` environment variable
+* It is the class loader that normally loads your application's classes.
+
+---
+
+## Class Loading Flow
+
+```text
+        Bootstrap Class Loader
+                 ↑
+                 ↓
+        Platform Class Loader
+                 ↑
+                 ↓
+       Application Class Loader
+                 ↑
+                 |
+        Request to load class
+```
+
+The important point is:
+
+> **Application → Platform → Bootstrap**
+
+The request moves **upward first** because of the **parent delegation model**.
+
+If the parent cannot find the class, the request comes back downward and the child attempts to load it.
+
+### Example
+
+Suppose your application executes:
+
+```java
+String s = new String("Hello");
+```
+
+`String` belongs to `java.lang`.
+
+```text
+Application Class Loader
+        ↓
+Platform Class Loader
+        ↓
+Bootstrap Class Loader
+        ↓
+Finds java.lang.String
+```
+
+The Bootstrap Class Loader loads `String`, rather than the Application Class Loader loading another copy.
+
+---
+
+# User-Defined Class Loader
+
+Apart from the three standard class loaders, Java allows us to create our own:
+
+```java
+class MyClassLoader extends ClassLoader {
+    // custom loading logic
+}
+```
+
+A **custom Class Loader** can load classes from sources such as:
+
+* Custom directories
+* Network locations
+* Encrypted class files
+* Application-specific locations
+
+This is particularly useful in environments where applications need **isolated class loading**.
+
+### Example use cases
+
+* Application servers
+* Plugin architectures
+* Web containers
+* Modular applications
+
+---
+
+### ⭐ Interview Question
+
+**Q: Why can the same class name represent two different classes?**
+
+Because class identity in Java is effectively:
+
+> **Fully Qualified Class Name + Class Loader**
+
+So:
+
+```text
+com.example.User + ClassLoader-A
+```
+
+and
+
+```text
+com.example.User + ClassLoader-B
+```
+
+can be treated as **different classes**, even though their FQCN is identical.
+
+This is one of the most important concepts to understand before moving deeper into **JVM internals and class loading**.
