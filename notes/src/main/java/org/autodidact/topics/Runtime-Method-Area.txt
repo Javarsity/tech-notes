@@ -1,0 +1,151 @@
+Runtime Data Areas
+
+The Runtime Data Areas are the memory areas used by the JVM while a Java program is running.
+
+Your notes particularly focus on the information created/stored when classes are loaded.
+
+When the Class Loader loads a .class file, the JVM creates runtime information related to that class.
+
+This information includes things such as:
+
+Fully qualified class name
+Parent/superclass information
+Whether the loaded type is a class, interface, enum, etc.
+Modifiers
+Static variables
+Method-related information
+
+3. Class Object
+
+Your notes mention that for every loaded class, the ClassLoader creates an object representing that class.
+
+Conceptually:
+
+Employee.class
+      ↓
+Class Loader
+      ↓
+Class metadata
+      ↓
+Class object
+
+This class-level object can be used to obtain information about the class.
+
+For example:
+
+Class<?> clazz = Employee.class;
+
+You can use it to obtain information such as:
+
+Class name
+Parent class
+Methods
+Fields
+Interfaces
+Modifiers
+
+For example:
+
+clazz.getName();
+clazz.getSuperclass();
+clazz.getMethods();
+clazz.getDeclaredFields();
+
+So the important idea is:
+
+A loaded class has a corresponding Class object through which class-level information can be accessed.
+
+4. Method Area
+
+Your notes then introduce the Method Area.
+
+The Method Area is a shared runtime memory area that contains class-level information required by the JVM.
+
+It contains information associated with loaded classes, such as:
+
+Class metadata
+Method information
+Runtime constant pool
+Information about fields
+Static/class-level information
+Important point
+
+The Method Area is shared among JVM threads.
+
+So:
+
+Thread 1 ──┐
+Thread 2 ──┤
+Thread 3 ──┼──→ Method Area
+Thread 4 ──┘
+
+All threads can access the class-level information stored there.
+
+Therefore, access to mutable shared data needs to be handled carefully where appropriate.
+
+5. Method Area vs Object Data
+
+A useful way to remember the concept:
+
+Method Area
+
+Stores class-level information.
+
+Class metadata
+Methods
+Static information
+Runtime constant pool
+Heap
+
+Stores objects/instances.
+
+For:
+
+Employee emp = new Employee();
+
+Conceptually:
+
+Method Area
+    ↓
+Employee class information
+
+
+Heap
+    ↓
+Employee object
+
+And:
+
+Stack
+    ↓
+emp reference
+Quick Revision
+Class Loading
+      ↓
+Loading
+      ↓
+Linking
+ ┌────┼──────────┐
+ ↓    ↓          ↓
+Verification Preparation Resolution
+      ↓
+Initialization
+      ↓
+Runtime Data Areas
+      ↓
+Class-level information
+      ↓
+Method Area
+⭐ Remember these three points
+
+Initialization
+
+Assigns actual values to static variables and executes static initialization blocks.
+
+Class Object
+
+Represents a loaded class and provides access to class-level information.
+
+Method Area
+
+Shared JVM memory area containing class-level information such as metadata, methods, fields, and runtime constant-pool information.
