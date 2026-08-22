@@ -1,0 +1,253 @@
+## Stack Area
+
+The **Stack Area** is a JVM memory area that is **not shared** between threads.
+
+When a thread starts, the JVM creates a **separate runtime stack for that thread**. This stack is used to keep track of **method calls and their execution state**.
+
+### 1. JVM Stack is created per thread
+
+For example:
+
+```java
+public void methodA() {
+    methodB();
+}
+
+public void methodB() {
+    // code
+}
+```
+
+Suppose Thread-1 executes `methodA()`:
+
+```text
+Thread-1
+   ↓
+JVM Stack
+   ↓
+┌─────────────────┐
+│ methodB() frame │
+├─────────────────┤
+│ methodA() frame │
+└─────────────────┘
+```
+
+When `methodA()` calls `methodB()`, a new **Stack Frame** is created for `methodB()` and pushed onto the stack.
+
+So, **every method invocation creates one stack frame**.
+
+---
+
+# Stack Frame
+
+A **Stack Frame** is the runtime data structure created for each method invocation.
+
+Each frame contains three important parts:
+
+```text
+Stack Frame
+ ├── Local Variable Array
+ ├── Operand Stack
+ └── Reference to Runtime Constant Pool
+```
+
+---
+
+## 1. Local Variable Array
+
+The **Local Variable Array** stores the local variables and their values used by a method.
+
+Example:
+
+```java
+int add(int a, int b) {
+    int result = a + b;
+    return result;
+}
+```
+
+The method has:
+
+```text
+a
+b
+result
+```
+
+These local variables are stored in the **Local Variable Array** of the method's stack frame.
+
+The indexing starts from **0**.
+
+For an instance method, the `this` reference also occupies a local-variable slot.
+
+### Important
+
+The size of the Local Variable Array is determined **at compile time**, based on the method's requirements. Therefore, the size of a stack frame is determined according to the method.
+
+---
+
+# 2. Operand Stack
+
+The **Operand Stack** is used by the JVM while executing bytecode.
+
+The JVM is essentially a **stack-based execution model**, so many bytecode instructions take values from the operand stack and put results back onto it.
+
+For example:
+
+```java
+int result = a + b;
+```
+
+Conceptually:
+
+```text
+Load a
+   ↓
+Operand Stack
+
+Load b
+   ↓
+Operand Stack
+
+Add
+   ↓
+result
+```
+
+So the Operand Stack acts as a temporary working area during method execution.
+
+---
+
+# 3. Reference to Runtime Constant Pool
+
+Each stack frame also contains a reference to the **Runtime Constant Pool** associated with the class of the currently executing method.
+
+The Runtime Constant Pool contains information such as symbolic references to:
+
+* Classes
+* Methods
+* Fields
+* Constants
+
+This allows the JVM to resolve references required during execution.
+
+---
+
+# What happens when a method finishes?
+
+When a method completes normally:
+
+```text
+Method called
+     ↓
+Stack Frame created
+     ↓
+Method executes
+     ↓
+Method returns
+     ↓
+Stack Frame popped
+```
+
+The frame is **removed/popped from the stack**.
+
+### What if an exception occurs?
+
+If an exception is thrown and the method does not handle it, the frame is also removed as the JVM unwinds the stack looking for an appropriate exception handler.
+
+This is why a stack trace represents the sequence of method calls.
+
+For example:
+
+```text
+methodA()
+   ↓
+methodB()
+   ↓
+methodC()
+   ↓
+Exception
+```
+
+The stack trace shows these method calls as individual stack frames.
+
+---
+
+# Why is Stack Area Thread-Safe?
+
+The Stack Area is **thread-specific**.
+
+For example:
+
+```text
+Thread-1                  Thread-2
+   ↓                         ↓
+JVM Stack                 JVM Stack
+   ↓                         ↓
+Frame A                   Frame X
+Frame B                   Frame Y
+```
+
+Thread-1 cannot directly access Thread-2's stack frames.
+
+Therefore, local variables stored inside a thread's stack frame are **not shared with other threads**.
+
+This is one reason local variables are generally thread-safe.
+
+### Example
+
+```java
+void calculate() {
+    int x = 10;
+}
+```
+
+If two threads execute `calculate()`:
+
+```text
+Thread-1 → x = 10  → Thread-1 Stack
+Thread-2 → x = 10  → Thread-2 Stack
+```
+
+Each thread has its **own `x`**.
+
+---
+
+# Stack vs Heap — Important Interview Point
+
+| Stack                                 | Heap                                         |
+| ------------------------------------- | -------------------------------------------- |
+| Per thread                            | Shared by threads                            |
+| Stores stack frames                   | Stores objects                               |
+| Stores local variables                | Stores object/instance data                  |
+| Contains operand stack                | Contains dynamically allocated objects       |
+| Method invocation creates frame       | `new` generally creates object               |
+| Frame is popped when method completes | Objects are reclaimed by GC when unreachable |
+| Not shared between threads            | Shared between threads                       |
+
+### Easy way to remember
+
+```text
+THREAD
+  │
+  └── JVM Stack
+       │
+       ├── Method A → Stack Frame
+       │      ├── Local Variables
+       │      ├── Operand Stack
+       │      └── Constant Pool Reference
+       │
+       └── Method B → Stack Frame
+
+
+JVM
+ │
+ └── Heap
+      ├── Object 1
+      ├── Object 2
+      └── Object 3
+```
+
+### One-line revision
+
+> **Stack Area is a per-thread memory area where the JVM creates a stack frame for every method invocation; each frame contains the local variable array, operand stack, and a reference to the runtime constant pool.**

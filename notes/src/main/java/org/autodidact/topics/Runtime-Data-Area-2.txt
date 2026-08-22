@@ -1,0 +1,262 @@
+Absolutely. Focusing **only on the last uploaded page**, here is a clean explanation in **notes format**, keeping the same structure and terminology.
+
+# Method Area
+
+The **Method Area** is a shared memory area of the JVM that stores **class-level information** about classes loaded by the Class Loader.
+
+It is **shared by all threads** running inside the JVM.
+
+### What does Method Area store?
+
+For every loaded class, it stores information such as:
+
+* **Classloader reference** – information about the ClassLoader that loaded the class.
+* **Runtime Constant Pool** – contains constants and symbolic references used by the class.
+* **Field information** – details about fields such as:
+
+  * Field name
+  * Data type
+  * Modifiers
+  * Attributes
+* **Method information** – details about methods such as:
+
+  * Method name
+  * Return type
+  * Parameter types
+  * Modifiers
+  * Attributes
+* **Method Code** – information required to execute a method, such as:
+
+  * Bytecode
+  * Operand stack size
+  * Local variable information
+  * Exception table
+
+### Runtime Constant Pool
+
+The **Runtime Constant Pool** is part of the Method Area.
+
+It contains information such as:
+
+* Numeric constants
+* References to fields
+* References to methods
+* References to attributes
+* Class/interface constants
+* Symbolic references
+
+For example:
+
+```java
+Employee e = new Employee();
+```
+
+The bytecode may contain a symbolic reference to `Employee`. During runtime, the JVM uses the **Runtime Constant Pool** to resolve such references to actual classes, methods, and fields.
+
+---
+
+# Method Data
+
+For each method, the JVM maintains information such as:
+
+```text
+Method
+ ├── Name
+ ├── Return type
+ ├── Parameter types
+ ├── Modifiers
+ └── Attributes
+```
+
+For example:
+
+```java
+public int add(int a, int b)
+```
+
+The JVM needs to know:
+
+* Method name → `add`
+* Return type → `int`
+* Parameters → `int, int`
+* Modifier → `public`
+
+---
+
+# Method Code
+
+The Method Area also contains information required for executing methods.
+
+This includes:
+
+* **Bytecode**
+* **Operand stack size**
+* **Local variable information**
+* **Exception table**
+
+For example:
+
+```java
+int add(int a, int b) {
+    return a + b;
+}
+```
+
+The compiled `.class` file contains JVM bytecode for this method. The JVM uses that bytecode when executing the method.
+
+### Exception Table
+
+The exception table contains information that helps the JVM identify the appropriate exception handler.
+
+For example:
+
+```java
+try {
+    // code
+} catch (Exception e) {
+    // handler
+}
+```
+
+The JVM needs information about where the `try` block starts/ends and where the corresponding exception handler is located.
+
+---
+
+# Heap Area
+
+The **Heap Area** is another major JVM memory area.
+
+It is also a **shared resource**, meaning all JVM threads share the same heap.
+
+There is generally **one logical heap per JVM**.
+
+### What is stored in Heap?
+
+The Heap primarily contains **objects created at runtime**.
+
+For example:
+
+```java
+Employee emp = new Employee();
+```
+
+The `Employee` object is created in the **Heap**.
+
+Similarly:
+
+```java
+int[] numbers = new int[10];
+```
+
+The array is also allocated in the Heap.
+
+So:
+
+```text
+new Employee()
+       ↓
+     Heap
+```
+
+---
+
+# Method Area vs Heap Area
+
+| Method Area                            | Heap Area                                    |
+| -------------------------------------- | -------------------------------------------- |
+| Stores class-level information         | Stores objects                               |
+| Stores method metadata                 | Stores object data                           |
+| Stores field metadata                  | Stores instance variables as part of objects |
+| Stores runtime constant pool           | Stores arrays and objects                    |
+| Shared by threads                      | Shared by threads                            |
+| Contains information about **classes** | Contains information about **objects**       |
+| Closely related to class loading       | Closely related to object creation           |
+
+### Easy way to remember
+
+Think:
+
+```text
+Class
+  ↓
+Method Area
+  ↓
+"Information about the class"
+
+Object
+  ↓
+Heap
+  ↓
+"Actual object created from the class"
+```
+
+---
+
+# Method Area & Heap Are Shared
+
+Your notes mention that both are **shared resources**.
+
+That means multiple JVM threads can access data stored in these areas.
+
+For example:
+
+```java
+class Counter {
+    static int count;
+}
+```
+
+`count` is a class-level/static variable, so it is associated with the class rather than an individual object.
+
+If multiple threads access it, they are accessing shared JVM state.
+
+Therefore, when mutable shared data is involved, **proper synchronization/thread-safety mechanisms may be required**.
+
+---
+
+# Heap and Garbage Collection
+
+The Heap is the **primary target of Garbage Collection (GC)**.
+
+Suppose:
+
+```java
+Employee e = new Employee();
+```
+
+Later:
+
+```java
+e = null;
+```
+
+If there is no other reachable reference to that `Employee` object, it becomes **eligible for garbage collection**.
+
+Conceptually:
+
+```text
+e ─────→ Employee Object
+           Heap
+
+e = null
+
+Employee Object
+      ↓
+Unreachable
+      ↓
+Eligible for GC
+```
+
+The Garbage Collector can eventually reclaim that memory.
+
+### Important interview point
+
+**Eligible for GC does not mean immediately garbage collected.**
+
+It only means that the object is no longer reachable and may be reclaimed by the JVM's garbage collector.
+
+---
+
+## One-line revision
+
+> **Method Area stores information about loaded classes; Heap stores objects created from those classes, and both are shared among JVM threads.**
